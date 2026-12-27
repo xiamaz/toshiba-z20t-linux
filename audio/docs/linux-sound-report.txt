@@ -1,0 +1,60 @@
+To: linux-sound@vger.kernel.org
+Subject: [BUG] ALSA: hda/conexant: Toshiba Z20T-B speakers silent after S3
+
+Hi,
+
+On my Toshiba Portégé Z20T-B, the built-in speakers work after boot
+but go silent after suspend-to-RAM (ACPI S3). Wired headphones still
+work. I can restore speaker playback with one vendor-specific HDA
+command, without restarting the audio server or reloading the driver.
+
+Hardware and software:
+
+  TOSHIBA PORTEGE Z20T-B, PT15AE-00900JGR, BIOS 6.40
+  Intel Wildcat Point-LP HDA 8086:9ca0, PCI subsystem 1179:0001
+  Conexant CX20753/4, codec ID 0x14f15111, revision 0x100100
+  Codec subsystem ID 0x11790694 (different from the PCI subsystem)
+  Arch Linux 7.3.11-arch1-2, snd_hda_intel / snd_hda_codec_conexant
+
+This is a longstanding issue on this machine. I don't have a known-good
+Linux kernel. Windows 10 resumes with working speakers.
+
+To reproduce, with no sleep hook or other workaround active:
+
+  1. Unplug headphones and verify playback through the speakers.
+  2. Select deep in /sys/power/mem_sleep and run systemctl suspend.
+  3. Wake the machine. Playback runs but the speakers are silent.
+  4. On this machine the Conexant codec is hwC1D0. As root, run:
+
+       hda-verb /dev/snd/hwC1D0 0x1b 0x3a0 0x03
+
+  5. Play the same sample again. The speakers now work.
+
+I verified this recovery twice, including after a normal S3 cycle.
+Direct ALSA playback was also silent before the fix. The standard
+/proc/asound/PCH/codec#0 and amixer -c PCH contents dumps were identical
+before and after S3 during matched PCM playback. Speaker pin 0x1d was
+enabled and selected the unmuted DAC 0x11 in both cases.
+
+The speakers survived the devices, platform, processors and core
+pm_test stages. Unbinding the analog PCI function before actual S3
+and rebinding it after wake still left the speakers silent. The same
+vendor command restored them in that case as well.
+
+I found the command in the installed Conexant 8.66.47.53 configuration
+for this exact hardware ID (HdAud2075x4.TAE, HdAud2075x.AddReg). The
+OEM describes override 0x01b3a003 as setting MCLK to 12.288 MHz and
+bit clock to 3.072 MHz with 32-bit width. The installed configuration
+also enables I2S output synchronization for speakers but not headphones.
+This suggests a speaker clock configuration issue; I haven't measured
+the clocks or traced the Windows resume sequence.
+
+I also tested a Conexant HDA_FIXUP_ACT_INIT fixup scoped to codec SSID
+1179:0694 and codec ID 0x14f15111. With the patched v7.3.11 codec module
+loaded on Arch 7.3.11-arch1-2 and the userspace workaround masked, the
+kernel selected the codec SSID fixup and the speakers worked after one
+real S3 cycle without a manual write. The same change was compile-tested
+against the sound for-next tree, not boot-tested there.
+
+Thanks,
+Max

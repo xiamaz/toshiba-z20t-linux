@@ -1,0 +1,20 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# systemd-sleep passes the phase and sleep operation as arguments.
+[ "$1:$2" = post:suspend ] || exit 0
+
+matches() {
+    [ -r "$1" ] && IFS= read -r value < "$1" && [ "$value" = "$2" ]
+}
+
+matches /sys/class/dmi/id/sys_vendor TOSHIBA || exit 0
+matches /sys/class/dmi/id/product_name 'PORTEGE Z20T-B' || exit 0
+
+# Match the codec subsystem ID, not the PCI subsystem or ALSA card number.
+for codec in /sys/class/sound/hwC*D*; do
+    matches "$codec/vendor_id" 0x14f15111 || continue
+    matches "$codec/subsystem_id" 0x11790694 || continue
+    # Restore speaker clocks: 12.288 MHz MCLK and 3.072 MHz BCLK.
+    exec /usr/bin/hda-verb "/dev/snd/${codec##*/}" 0x1b 0x3a0 0x03
+done
+exit 0

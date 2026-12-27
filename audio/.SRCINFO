@@ -1,0 +1,19 @@
+pkgbase = z20t-speaker-fix
+	pkgdesc = Restore Toshiba Portege Z20T-B internal speaker audio after suspend
+	pkgver = 1.0
+	pkgrel = 1
+	url = https://github.com/xiamaz/toshiba-z20t-linux/tree/main/audio
+	arch = any
+	license = GPL-2.0-only
+	checkdepends = bash
+	depends = alsa-tools
+	depends = systemd
+	depends = sh
+	options = !debug
+	options = !strip
+	source = z20t-speaker-resume
+	source = test-hook.sh
+	sha256sums = 599dbcc8b357af5cc7c46acc18d3a5b42c9fcef183b1c8028ccede363888b51c
+	sha256sums = 37aae2c60ec15cfee3af4f814012579088b6e6faf430084b9b98e3476f5f84f6
+
+pkgname = z20t-speaker-fix

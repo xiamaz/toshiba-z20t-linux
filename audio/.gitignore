@@ -1,0 +1,17 @@
+# makepkg and release outputs
+/src/
+/pkg/
+/dist/
+*.pkg.tar.*
+*.src.tar.*
+*.log
+# Local diagnostics, kernel builds, and vendor material
+/build/
+/snapshots/
+*.ko
+*.ko.*
+*.dat
+*.dsl
+*.inf
+*.sys
+*.cab

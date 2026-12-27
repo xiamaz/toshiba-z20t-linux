@@ -1,0 +1,4 @@
+# Build only the patched Conexant codec against the installed Arch headers.
+obj-m := snd-hda-codec-conexant.o
+snd-hda-codec-conexant-y := conexant.o
+ccflags-y += -I$(src)/../stable/sound/hda/common -I$(src)/../stable/sound/hda/codecs
