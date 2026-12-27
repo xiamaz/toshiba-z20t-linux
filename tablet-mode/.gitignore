@@ -1,0 +1,11 @@
+/src/
+/pkg/
+/*.pkg.tar.*
+/*.src.tar.*
+*.ko
+*.o
+*.mod
+*.mod.c
+.*.cmd
+Module.symvers
+modules.order

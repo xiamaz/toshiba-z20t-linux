@@ -1,0 +1,1 @@
+obj-m := z20t_tablet.o

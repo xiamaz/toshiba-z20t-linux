@@ -1,0 +1,19 @@
+pkgbase = z20t-tablet-dkms
+	pkgdesc = ACPI tablet mode switch for the Toshiba Portégé Z20T-B reversible dock
+	pkgver = 1.0
+	pkgrel = 1
+	url = https://github.com/xiamaz/toshiba-z20t-linux
+	arch = any
+	license = GPL-2.0-only
+	depends = dkms
+	options = !debug
+	source = dkms.conf
+	source = Kbuild
+	source = z20t_tablet.c
+	source = z20t-tablet.conf
+	sha256sums = ff48fc6b1466c5586d51a83d42b828d63fd36147f37e2c5e54e6eae970793b19
+	sha256sums = 538da8067e69cdd5ab9d5c278aa348dfadee3d05c7b1a5de2e19f4ade01a4c48
+	sha256sums = e49145953ec2742c8590f39ae01f46524f1375e2eb64600926679c285b51e351
+	sha256sums = 16d891de394e05ae64a4e70c2f811949433479d70bb2ef0d713a8b0fcfe74145
+
+pkgname = z20t-tablet-dkms
